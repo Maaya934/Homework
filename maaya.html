@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maya의 루틴</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif; background: #f9f9f7; color: #1a1a1a; min-height: 100vh; }
+.app { max-width: 480px; margin: 0 auto; padding: 1.25rem 1rem 3rem; }
+
+.header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; }
+.header h1 { font-size: 18px; font-weight: 600; }
+.header-right { display: flex; align-items: center; gap: 8px; }
+.sync-indicator { font-size: 11px; color: #aaa; }
+.stats-btn { font-size: 12px; padding: 4px 10px; border: 1px solid #ddd; border-radius: 999px; background: #fff; cursor: pointer; color: #555; }
+.stats-btn:active { background: #f5f5f3; }
+
+.week-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.week-label { font-size: 13px; color: #888; font-weight: 500; }
+.week-btn { width: 28px; height: 28px; border: 1px solid #ddd; border-radius: 8px; background: #fff; cursor: pointer; font-size: 14px; display: flex; align-items: center; justify-content: center; color: #555; }
+.week-btn:active { background: #f5f5f3; }
+.week-btn.today-btn { font-size: 11px; width: auto; padding: 0 8px; color: #1a1a1a; font-weight: 500; }
+
+.day-tabs { display: flex; gap: 5px; margin-bottom: 1.25rem; }
+.day-tab { padding: 6px 0; border-radius: 10px; border: 1px solid #ddd; font-size: 12px; cursor: pointer; background: #fff; color: #666; flex: 1; text-align: center; }
+.day-tab .tab-day { font-weight: 500; display: block; }
+.day-tab .tab-date { font-size: 11px; color: #aaa; display: block; margin-top: 1px; }
+.day-tab.active { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
+.day-tab.active .tab-date { color: #aaa; }
+.day-tab.today-day { border-color: #1a1a1a; }
+.day-tab.today-day .tab-day { color: #1a1a1a; }
+
+.stats-row { display: flex; gap: 10px; margin-bottom: 1.25rem; }
+.stat-card { flex: 1; background: #f0efeb; border-radius: 10px; padding: 10px; text-align: center; }
+.stat-num { font-size: 20px; font-weight: 600; }
+.stat-label { font-size: 11px; color: #888; margin-top: 2px; }
+
+.progress-bar { height: 4px; background: #e0e0e0; border-radius: 2px; margin-bottom: 1.25rem; overflow: hidden; }
+.progress-fill { height: 100%; background: #1a1a1a; border-radius: 2px; transition: width 0.3s; }
+
+.section-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: #aaa; margin-bottom: 8px; font-weight: 600; }
+.section-gap { margin-top: 1.25rem; }
+
+.task-card { background: #fff; border: 1px solid #ebebeb; border-radius: 12px; margin-bottom: 8px; transition: opacity 0.2s; }
+.task-card.done { opacity: 0.4; }
+.task-row { display: flex; align-items: center; gap: 12px; padding: 13px 14px; cursor: pointer; border-radius: 12px; }
+.task-row:active { background: #f5f5f3; }
+.check-box { width: 22px; height: 22px; border-radius: 6px; border: 1.5px solid #ccc; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+.task-card.done .check-box { background: #1a1a1a; border-color: #1a1a1a; }
+.check-svg { display: none; }
+.task-card.done .check-svg { display: block; }
+.task-name { font-size: 14px; color: #1a1a1a; flex: 1; }
+.task-card.done .task-name { text-decoration: line-through; color: #bbb; }
+.badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; flex-shrink: 0; white-space: nowrap; font-weight: 500; }
+.b-read   { background: #E2F4ED; color: #0A5E3A; }
+.b-run    { background: #FEF3DC; color: #8B5E00; }
+.b-write  { background: #E8F0FD; color: #1A4FA0; }
+.b-eng    { background: #EEEDFB; color: #3A2A9A; }
+.b-extra  { background: #F0EFE9; color: #555; }
+
+.empty-state { text-align: center; padding: 2.5rem; color: #bbb; font-size: 14px; }
+.all-done { text-align: center; padding: 1.5rem; border: 1px solid #ebebeb; border-radius: 12px; margin-top: 8px; background: #fff; }
+.all-done-title { font-size: 15px; font-weight: 600; margin-top: 6px; }
+.all-done-sub { font-size: 13px; color: #888; margin-top: 3px; }
+
+.extra-area { margin-top: 1.25rem; }
+.extra-input { display: flex; gap: 8px; margin-top: 8px; }
+.extra-input input { flex: 1; font-size: 14px; padding: 9px 12px; border: 1px solid #ddd; border-radius: 10px; background: #fff; color: #1a1a1a; outline: none; }
+.extra-input input:focus { border-color: #aaa; }
+.extra-input button { padding: 9px 14px; border: 1px solid #ddd; border-radius: 10px; background: #fff; font-size: 13px; cursor: pointer; color: #1a1a1a; }
+
+/* 월간 진척률 패널 */
+.monthly-panel { display: none; background: #fff; border: 1px solid #ebebeb; border-radius: 14px; padding: 1rem; margin-bottom: 1.25rem; }
+.monthly-panel.open { display: block; }
+.monthly-title { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+.monthly-sub { font-size: 11px; color: #aaa; margin-bottom: 14px; }
+.monthly-item { margin-bottom: 14px; }
+.monthly-item-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.monthly-item-name { font-size: 13px; font-weight: 500; }
+.monthly-item-pct { font-size: 13px; font-weight: 600; color: #1a1a1a; }
+.monthly-bar { height: 6px; background: #f0efeb; border-radius: 3px; overflow: hidden; }
+.monthly-bar-fill { height: 100%; background: #1a1a1a; border-radius: 3px; transition: width 0.4s; }
+.monthly-detail { font-size: 11px; color: #aaa; margin-top: 3px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <h1>Maya의 루틴</h1>
+    <div class="header-right">
+      <span class="sync-indicator" id="syncIndicator"></span>
+      <button class="stats-btn" onclick="toggleMonthly()">이번 달 진척률</button>
+    </div>
+  </div>
+
+  <!-- 월간 진척률 패널 -->
+  <div class="monthly-panel" id="monthlyPanel">
+    <div class="monthly-title" id="monthlyTitle"></div>
+    <div class="monthly-sub">이번 달 항목별 달성률</div>
+    <div id="monthlyContent"></div>
+  </div>
+
+  <div class="week-nav">
+    <button class="week-btn" onclick="changeWeek(-1)">&#8249;</button>
+    <span class="week-label" id="weekLabel"></span>
+    <button class="week-btn today-btn" onclick="goToday()">오늘</button>
+    <button class="week-btn" onclick="changeWeek(1)">&#8250;</button>
+  </div>
+
+  <div class="day-tabs" id="dayTabs"></div>
+
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-num" id="sDone">0</div><div class="stat-label">완료</div></div>
+    <div class="stat-card"><div class="stat-num" id="sLeft">0</div><div class="stat-label">남은 것</div></div>
+    <div class="stat-card"><div class="stat-num" id="sPct">0%</div><div class="stat-label">오늘 진행률</div></div>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="pFill" style="width:0%"></div></div>
+  <div id="taskList"></div>
+
+  <div class="extra-area">
+    <div class="section-label">추가 항목</div>
+    <div class="extra-input">
+      <input type="text" id="extraInp" placeholder="오늘 추가할 항목..." />
+      <button onclick="addExtra()">추가</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js';
+import { getDatabase, ref, set, get, onValue } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js';
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDv0y67GcZpEUrZc5A8qxdbHigoTd35kAA",
+  authDomain: "homework-fb10d.firebaseapp.com",
+  databaseURL: "https://homework-fb10d-default-rtdb.firebaseio.com",
+  projectId: "homework-fb10d",
+  storageBucket: "homework-fb10d.firebasestorage.app",
+  messagingSenderId: "1086635951672",
+  appId: "1:1086635951672:web:87261474359372356ac8cd"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+const DAYS = ['월','화','수','목','금','토','일'];
+const BADGE_LABEL = {'b-read':'독서','b-run':'달리기','b-write':'글쓰기','b-eng':'영어','b-extra':'추가'};
+
+// 0=월 1=화 2=수 3=목 4=금 5=토 6=일
+const ROUTINE = {
+  0: [ // 월
+    {name:'10분 독서', b:'b-read'},
+    {name:'글쓰기', b:'b-write'},
+    {name:'영어공부', b:'b-eng'},
+  ],
+  1: [ // 화
+    {name:'10분 독서', b:'b-read'},
+    {name:'달리기', b:'b-run'},
+    {name:'글쓰기', b:'b-write'},
+    {name:'영어공부', b:'b-eng'},
+  ],
+  2: [ // 수
+    {name:'10분 독서', b:'b-read'},
+    {name:'글쓰기', b:'b-write'},
+    {name:'영어공부', b:'b-eng'},
+  ],
+  3: [ // 목
+    {name:'10분 독서', b:'b-read'},
+    {name:'글쓰기', b:'b-write'},
+    {name:'영어공부', b:'b-eng'},
+  ],
+  4: [ // 금
+    {name:'10분 독서', b:'b-read'},
+    {name:'달리기', b:'b-run'},
+    {name:'글쓰기', b:'b-write'},
+    {name:'영어공부', b:'b-eng'},
+  ],
+  5: [ // 토
+    {name:'10분 독서', b:'b-read'},
+  ],
+  6: [ // 일
+    {name:'10분 독서', b:'b-read'},
+    {name:'달리기', b:'b-run'},
+  ],
+};
+
+// 날짜 유틸
+function getMondayOf(d) {
+  const date = new Date(d), day = date.getDay();
+  date.setDate(date.getDate() - day + (day===0?-6:1));
+  date.setHours(0,0,0,0); return date;
+}
+function dateToKey(d) { return new Date(d).toISOString().slice(0,10); }
+function getDayDate(mon, i) { const d=new Date(mon); d.setDate(d.getDate()+i); return d; }
+
+const today = new Date(); today.setHours(0,0,0,0);
+const todayDayIdx = (today.getDay()+6)%7;
+
+let currentWeekMonday = getMondayOf(today);
+let selDayIdx = todayDayIdx;
+let checkData = {}, extraData = {};
+let monthlyOpen = false;
+
+function sync(msg) {
+  const el = document.getElementById('syncIndicator');
+  el.textContent = msg;
+  if (msg==='저장됨') setTimeout(()=>el.textContent='', 2000);
+}
+
+function getDateKey(i) { return dateToKey(getDayDate(currentWeekMonday, i)); }
+
+function listenDay(dateKey) {
+  onValue(ref(db, 'maya_checks/'+dateKey), snap => {
+    checkData[dateKey] = snap.exists() ? snap.val() : {};
+    renderTasks();
+  });
+  onValue(ref(db, 'maya_extras/'+dateKey), snap => {
+    extraData[dateKey] = snap.exists() ? snap.val() : {};
+    renderTasks();
+  });
+}
+
+async function toggleTask(dateKey, id) {
+  if (!checkData[dateKey]) checkData[dateKey] = {};
+  checkData[dateKey][id] = !checkData[dateKey][id];
+  sync('저장 중...');
+  await set(ref(db, 'maya_checks/'+dateKey), checkData[dateKey]);
+  sync('저장됨');
+}
+
+async function addExtraTask(dateKey, name) {
+  if (!extraData[dateKey]) extraData[dateKey] = {};
+  const idx = Object.keys(extraData[dateKey]).length;
+  extraData[dateKey]['e'+idx] = name;
+  sync('저장 중...');
+  await set(ref(db, 'maya_extras/'+dateKey), extraData[dateKey]);
+  sync('저장됨');
+}
+
+window.changeWeek = i => { currentWeekMonday = new Date(currentWeekMonday); currentWeekMonday.setDate(currentWeekMonday.getDate()+i*7); render(); };
+window.goToday = () => { currentWeekMonday = getMondayOf(today); selDayIdx = todayDayIdx; render(); };
+window.selDay = i => { selDayIdx = i; render(); };
+window.addExtra = async () => {
+  const inp = document.getElementById('extraInp'), v = inp.value.trim();
+  if (!v) return; inp.value = '';
+  await addExtraTask(getDateKey(selDayIdx), v);
+};
+window.toggleCheck = async (dateKey, id) => await toggleTask(dateKey, id);
+
+// 월간 진척률
+window.toggleMonthly = async () => {
+  monthlyOpen = !monthlyOpen;
+  document.getElementById('monthlyPanel').classList.toggle('open', monthlyOpen);
+  if (monthlyOpen) await renderMonthly();
+};
+
+async function renderMonthly() {
+  const now = new Date();
+  const year = now.getFullYear(), month = now.getMonth();
+  const monthStr = `${year}년 ${month+1}월`;
+  document.getElementById('monthlyTitle').textContent = monthStr;
+
+  // 이번 달 모든 날짜 생성
+  const daysInMonth = new Date(year, month+1, 0).getDate();
+  const allDates = [];
+  for (let d=1; d<=daysInMonth; d++) {
+    const date = new Date(year, month, d);
+    allDates.push({ date, dayIdx: (date.getDay()+6)%7, key: dateToKey(date) });
+  }
+
+  // 항목별 기대 횟수 & 달성 횟수 집계
+  const items = [
+    {name:'10분 독서', b:'b-read', taskId:'t0', days:[0,1,2,3,4,5,6]},
+    {name:'달리기',   b:'b-run',  taskId:'t1', days:[1,4,6]},
+    {name:'글쓰기',   b:'b-write', taskId:'t2', days:[0,1,2,3,4]},
+    {name:'영어공부', b:'b-eng',  taskId:'t3', days:[0,1,2,3,4]},
+  ];
+
+  // 오늘까지만 계산 (미래 날짜 제외)
+  const todayKey = dateToKey(today);
+  const pastDates = allDates.filter(d => d.key <= todayKey);
+
+  // Firebase에서 이번 달 체크 데이터 한꺼번에 가져오기
+  const monthChecks = {};
+  await Promise.all(pastDates.map(async d => {
+    const snap = await get(ref(db, 'maya_checks/'+d.key));
+    monthChecks[d.key] = snap.exists() ? snap.val() : {};
+  }));
+
+  let html = '';
+  items.forEach(item => {
+    const targetDates = pastDates.filter(d => item.days.includes(d.dayIdx));
+    const expected = targetDates.length;
+    if (expected === 0) return;
+
+    // 루틴에서 이 항목의 실제 인덱스 찾기
+    let done = 0;
+    targetDates.forEach(d => {
+      const tasks = ROUTINE[d.dayIdx] || [];
+      const idx = tasks.findIndex(t => t.name === item.name);
+      if (idx >= 0 && monthChecks[d.key] && monthChecks[d.key]['t'+idx]) done++;
+    });
+
+    const pct = Math.round(done/expected*100);
+    html += `<div class="monthly-item">
+      <div class="monthly-item-header">
+        <span class="monthly-item-name">${item.name}</span>
+        <span class="monthly-item-pct">${pct}%</span>
+      </div>
+      <div class="monthly-bar"><div class="monthly-bar-fill" style="width:${pct}%"></div></div>
+      <div class="monthly-detail">${done}/${expected}일 완료</div>
+    </div>`;
+  });
+
+  document.getElementById('monthlyContent').innerHTML = html || '<div style="font-size:13px;color:#bbb">아직 기록이 없어요</div>';
+}
+
+function cardHTML(name, b, id, dateKey, done) {
+  return `<div class="task-card ${done?'done':''}" onclick="toggleCheck('${dateKey}','${id}')">
+    <div class="task-row">
+      <div class="check-box">
+        <svg class="check-svg" width="12" height="9" viewBox="0 0 12 9" fill="none">
+          <path d="M1 4L4.5 7.5L11 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <span class="task-name">${name}</span>
+      <span class="badge ${b}">${BADGE_LABEL[b]||''}</span>
+    </div>
+  </div>`;
+}
+
+function renderTasks() {
+  const dateKey = getDateKey(selDayIdx);
+  const tasks = ROUTINE[selDayIdx]||[];
+  const checks = checkData[dateKey]||{};
+  const extras = extraData[dateKey]||{};
+  let done=0; const total = tasks.length + Object.keys(extras).length;
+  let html='';
+
+  if (tasks.length) {
+    html+=`<div class="section-label">오늘의 루틴</div>`;
+    tasks.forEach((t,i)=>{
+      const id='t'+i, d=!!checks[id]; if(d)done++;
+      html+=cardHTML(t.name,t.b,id,dateKey,d);
+    });
+  }
+  const extraKeys = Object.keys(extras);
+  if (extraKeys.length) {
+    html+=`<div class="section-label section-gap">추가 항목</div>`;
+    extraKeys.forEach(k=>{
+      const id=k+'_done', d=!!checks[id]; if(d)done++;
+      html+=cardHTML(extras[k],'b-extra',id,dateKey,d);
+    });
+  }
+  if (!total) html=`<div class="empty-state">오늘은 루틴이 없어요</div>`;
+  else if (done===total) html+=`<div class="all-done"><div style="font-size:28px">🔥</div><div class="all-done-title">오늘 루틴 완료!</div><div class="all-done-sub">Maya 짱</div></div>`;
+
+  document.getElementById('taskList').innerHTML = html;
+  const pct = total?Math.round(done/total*100):0;
+  document.getElementById('pFill').style.width=pct+'%';
+  document.getElementById('sDone').textContent=done;
+  document.getElementById('sLeft').textContent=total-done;
+  document.getElementById('sPct').textContent=pct+'%';
+}
+
+function render() {
+  const mon = currentWeekMonday;
+  const sun = getDayDate(mon, 6);
+  document.getElementById('weekLabel').textContent =
+    `${mon.getMonth()+1}월 ${mon.getDate()}일 — ${sun.getMonth()+1}월 ${sun.getDate()}일`;
+
+  document.getElementById('dayTabs').innerHTML = DAYS.map((d,i)=>{
+    const date = getDayDate(mon, i);
+    const isToday = dateToKey(date)===dateToKey(today);
+    const isSel = i===selDayIdx;
+    let c='day-tab'; if(isSel)c+=' active'; else if(isToday)c+=' today-day';
+    return `<button class="${c}" onclick="selDay(${i})">
+      <span class="tab-day">${d}</span>
+      <span class="tab-date">${date.getMonth()+1}/${date.getDate()}</span>
+    </button>`;
+  }).join('');
+
+  listenDay(getDateKey(selDayIdx));
+}
+
+render();
+</script>
+</body>
+</html>
