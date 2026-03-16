@@ -70,6 +70,26 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-se
 .extra-input input:focus { border-color: #aaa; }
 .extra-input button { padding: 9px 14px; border: 1px solid #ddd; border-radius: 10px; background: #fff; font-size: 13px; cursor: pointer; color: #1a1a1a; }
 
+/* 관리자 패널 */
+.admin-btn { font-size: 12px; padding: 4px 10px; border: 1px solid #ddd; border-radius: 999px; background: #fff; cursor: pointer; color: #888; }
+.admin-btn:active { background: #f5f5f3; }
+.admin-panel { display: none; background: #fff; border: 1px solid #ebebeb; border-radius: 14px; padding: 1rem; margin-bottom: 1.25rem; }
+.admin-panel.open { display: block; }
+.admin-title { font-size: 13px; font-weight: 600; margin-bottom: 12px; }
+.admin-day-tabs { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 12px; }
+.admin-day-tab { padding: 4px 10px; border-radius: 999px; border: 1px solid #ddd; font-size: 12px; cursor: pointer; background: #fff; color: #666; }
+.admin-day-tab.active { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
+.admin-task-list { margin-bottom: 10px; }
+.admin-task-item { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid #f0f0f0; }
+.admin-task-item:last-child { border-bottom: none; }
+.admin-task-name { flex: 1; font-size: 13px; }
+.admin-task-meta { font-size: 11px; color: #aaa; }
+.admin-del-btn { font-size: 13px; color: #e24b4a; cursor: pointer; padding: 2px 6px; border: none; background: none; }
+.admin-add-row { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.admin-add-row input { flex: 1; min-width: 80px; font-size: 13px; padding: 7px 10px; border: 1px solid #ddd; border-radius: 8px; outline: none; }
+.admin-add-row select { font-size: 13px; padding: 7px 8px; border: 1px solid #ddd; border-radius: 8px; background: #fff; outline: none; }
+.admin-add-btn { padding: 7px 12px; border: 1px solid #ddd; border-radius: 8px; background: #1a1a1a; color: #fff; font-size: 13px; cursor: pointer; white-space: nowrap; }
+
 /* 월간 진척률 패널 */
 .monthly-panel { display: none; background: #fff; border: 1px solid #ebebeb; border-radius: 14px; padding: 1rem; margin-bottom: 1.25rem; }
 .monthly-panel.open { display: block; }
@@ -91,6 +111,24 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-se
     <div class="header-right">
       <span class="sync-indicator" id="syncIndicator"></span>
       <button class="stats-btn" onclick="toggleMonthly()">이번 달 진척률</button>
+      <button class="admin-btn" onclick="toggleAdmin()">관리자</button>
+    </div>
+  </div>
+
+  <!-- 관리자 패널 -->
+  <div class="admin-panel" id="adminPanel">
+    <div class="admin-title">루틴 편집</div>
+    <div class="admin-day-tabs" id="adminDayTabs"></div>
+    <div class="admin-task-list" id="adminTaskList"></div>
+    <div class="admin-add-row">
+      <input type="text" id="adminName" placeholder="항목 이름" />
+      <select id="adminBadge">
+        <option value="b-read">독서</option>
+        <option value="b-run">달리기</option>
+        <option value="b-write">글쓰기</option>
+        <option value="b-eng">영어</option>
+      </select>
+      <button class="admin-add-btn" onclick="adminAddTask()">추가</button>
     </div>
   </div>
 
@@ -201,6 +239,9 @@ let currentWeekMonday = getMondayOf(today);
 let selDayIdx = todayDayIdx;
 let checkData = {}, extraData = {};
 let monthlyOpen = false;
+let adminOpen = false;
+let adminDayIdx = 0;
+let routine = JSON.parse(JSON.stringify(ROUTINE));
 
 function sync(msg) {
   const el = document.getElementById('syncIndicator');
@@ -247,6 +288,49 @@ window.addExtra = async () => {
   await addExtraTask(getDateKey(selDayIdx), v);
 };
 window.toggleCheck = async (dateKey, id) => await toggleTask(dateKey, id);
+
+// 관리자
+async function loadRoutine() {
+  const snap = await get(ref(db, 'maya_routine'));
+  if (snap.exists()) { Object.assign(routine, snap.val()); }
+}
+async function saveRoutine() {
+  sync('저장 중...');
+  await set(ref(db, 'maya_routine'), routine);
+  sync('저장됨');
+}
+window.toggleAdmin = () => {
+  adminOpen = !adminOpen;
+  document.getElementById('adminPanel').classList.toggle('open', adminOpen);
+  renderAdmin();
+};
+window.selAdminDay = i => { adminDayIdx = i; renderAdmin(); };
+window.adminDeleteTask = async idx => {
+  routine[adminDayIdx].splice(idx, 1);
+  await saveRoutine(); renderAdmin(); renderTasks();
+};
+window.adminAddTask = async () => {
+  const name = document.getElementById('adminName').value.trim();
+  const b = document.getElementById('adminBadge').value;
+  if (!name) return;
+  if (!routine[adminDayIdx]) routine[adminDayIdx] = [];
+  routine[adminDayIdx].push({name, b});
+  document.getElementById('adminName').value = '';
+  await saveRoutine(); renderAdmin(); renderTasks();
+};
+function renderAdmin() {
+  if (!adminOpen) return;
+  document.getElementById('adminDayTabs').innerHTML = ['월','화','수','목','금','토','일'].map((d,i)=>
+    `<button class="admin-day-tab ${i===adminDayIdx?'active':''}" onclick="selAdminDay(${i})">${d}</button>`
+  ).join('');
+  const tasks = routine[adminDayIdx]||[];
+  document.getElementById('adminTaskList').innerHTML = tasks.length
+    ? tasks.map((t,i)=>`<div class="admin-task-item">
+        <span class="admin-task-name">${t.name}</span>
+        <button class="admin-del-btn" onclick="adminDeleteTask(${i})">삭제</button>
+      </div>`).join('')
+    : `<div style="font-size:13px;color:#bbb;padding:8px 0">항목 없음</div>`;
+}
 
 // 월간 진척률
 window.toggleMonthly = async () => {
@@ -332,7 +416,7 @@ function cardHTML(name, b, id, dateKey, done) {
 
 function renderTasks() {
   const dateKey = getDateKey(selDayIdx);
-  const tasks = ROUTINE[selDayIdx]||[];
+  const tasks = routine[selDayIdx]||[];
   const checks = checkData[dateKey]||{};
   const extras = extraData[dateKey]||{};
   let done=0; const total = tasks.length + Object.keys(extras).length;
@@ -384,6 +468,7 @@ function render() {
   listenDay(getDateKey(selDayIdx));
 }
 
+await loadRoutine();
 render();
 </script>
 </body>
