@@ -8,21 +8,39 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif; background: #f9f9f7; color: #1a1a1a; min-height: 100vh; }
 .app { max-width: 480px; margin: 0 auto; padding: 1.25rem 1rem 3rem; }
+
 .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; }
 .header h1 { font-size: 18px; font-weight: 600; }
-.date-label { font-size: 13px; color: #888; }
+.header-right { display: flex; align-items: center; gap: 10px; }
+.admin-btn { font-size: 12px; padding: 4px 10px; border: 1px solid #ddd; border-radius: 999px; background: #fff; cursor: pointer; color: #888; }
+.admin-btn:active { background: #f5f5f3; }
+
+.week-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.week-label { font-size: 13px; color: #888; font-weight: 500; }
+.week-btn { width: 28px; height: 28px; border: 1px solid #ddd; border-radius: 8px; background: #fff; cursor: pointer; font-size: 14px; display: flex; align-items: center; justify-content: center; color: #555; }
+.week-btn:active { background: #f5f5f3; }
+.week-btn.today-btn { font-size: 11px; width: auto; padding: 0 8px; color: #1a1a1a; font-weight: 500; }
+
 .day-tabs { display: flex; gap: 5px; margin-bottom: 1.25rem; flex-wrap: wrap; }
-.day-tab { padding: 6px 11px; border-radius: 999px; border: 1px solid #ddd; font-size: 13px; cursor: pointer; background: #fff; color: #666; }
-.day-tab.active { background: #1a1a1a; color: #fff; border-color: #1a1a1a; font-weight: 500; }
-.day-tab.today { border-color: #1a1a1a; color: #1a1a1a; font-weight: 500; }
+.day-tab { padding: 6px 0; border-radius: 10px; border: 1px solid #ddd; font-size: 12px; cursor: pointer; background: #fff; color: #666; flex: 1; text-align: center; min-width: 40px; }
+.day-tab .tab-day { font-weight: 500; display: block; }
+.day-tab .tab-date { font-size: 11px; color: #aaa; display: block; margin-top: 1px; }
+.day-tab.active { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
+.day-tab.active .tab-date { color: #aaa; }
+.day-tab.today-day { border-color: #1a1a1a; }
+.day-tab.today-day .tab-day { color: #1a1a1a; }
+
 .stats-row { display: flex; gap: 10px; margin-bottom: 1.25rem; }
 .stat-card { flex: 1; background: #f0efeb; border-radius: 10px; padding: 10px; text-align: center; }
 .stat-num { font-size: 20px; font-weight: 600; }
 .stat-label { font-size: 11px; color: #888; margin-top: 2px; }
+
 .progress-bar { height: 4px; background: #e0e0e0; border-radius: 2px; margin-bottom: 1.25rem; overflow: hidden; }
 .progress-fill { height: 100%; background: #1a1a1a; border-radius: 2px; transition: width 0.3s; }
+
 .section-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: #aaa; margin-bottom: 8px; font-weight: 600; }
 .section-gap { margin-top: 1.25rem; }
+
 .task-card { background: #fff; border: 1px solid #ebebeb; border-radius: 12px; margin-bottom: 8px; transition: opacity 0.2s; }
 .task-card.done { opacity: 0.4; }
 .task-row { display: flex; align-items: center; gap: 12px; padding: 13px 14px; cursor: pointer; border-radius: 12px; }
@@ -42,25 +60,78 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-se
 .b-read { background: #FCE8F2; color: #7A1F50; }
 .b-extra { background: #F0EFE9; color: #555; }
 .b-tutor { background: #EEEDFB; color: #3A2A9A; }
+
 .empty-state { text-align: center; padding: 2.5rem; color: #bbb; font-size: 14px; }
 .all-done { text-align: center; padding: 1.5rem; border: 1px solid #ebebeb; border-radius: 12px; margin-top: 8px; background: #fff; }
 .all-done-title { font-size: 15px; font-weight: 600; margin-top: 6px; }
 .all-done-sub { font-size: 13px; color: #888; margin-top: 3px; }
+
 .extra-area { margin-top: 1.25rem; }
 .extra-input { display: flex; gap: 8px; margin-top: 8px; }
 .extra-input input { flex: 1; font-size: 14px; padding: 9px 12px; border: 1px solid #ddd; border-radius: 10px; background: #fff; color: #1a1a1a; outline: none; }
 .extra-input input:focus { border-color: #aaa; }
 .extra-input button { padding: 9px 14px; border: 1px solid #ddd; border-radius: 10px; background: #fff; font-size: 13px; cursor: pointer; color: #1a1a1a; }
 .extra-input button:active { background: #f5f5f3; }
+
+/* 관리자 모드 */
+.admin-panel { display: none; background: #fff; border: 1px solid #ebebeb; border-radius: 14px; padding: 1rem; margin-bottom: 1.25rem; }
+.admin-panel.open { display: block; }
+.admin-title { font-size: 13px; font-weight: 600; margin-bottom: 12px; color: #1a1a1a; }
+.admin-day-tabs { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 12px; }
+.admin-day-tab { padding: 4px 10px; border-radius: 999px; border: 1px solid #ddd; font-size: 12px; cursor: pointer; background: #fff; color: #666; }
+.admin-day-tab.active { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
+.admin-task-list { margin-bottom: 10px; }
+.admin-task-item { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid #f0f0f0; }
+.admin-task-item:last-child { border-bottom: none; }
+.admin-task-name { flex: 1; font-size: 13px; }
+.admin-task-meta { font-size: 11px; color: #aaa; }
+.admin-del-btn { font-size: 13px; color: #e24b4a; cursor: pointer; padding: 2px 6px; border: none; background: none; }
+.admin-add-row { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.admin-add-row input { flex: 1; min-width: 80px; font-size: 13px; padding: 7px 10px; border: 1px solid #ddd; border-radius: 8px; outline: none; }
+.admin-add-row select { font-size: 13px; padding: 7px 8px; border: 1px solid #ddd; border-radius: 8px; background: #fff; outline: none; }
+.admin-add-btn { padding: 7px 12px; border: 1px solid #ddd; border-radius: 8px; background: #1a1a1a; color: #fff; font-size: 13px; cursor: pointer; white-space: nowrap; }
+
+.sync-indicator { font-size: 11px; color: #aaa; text-align: right; margin-bottom: 8px; min-height: 16px; }
 </style>
 </head>
 <body>
 <div class="app">
   <div class="header">
     <h1>진오의 숙제</h1>
-    <span class="date-label" id="dateLabel"></span>
+    <div class="header-right">
+      <span class="sync-indicator" id="syncIndicator"></span>
+      <button class="admin-btn" onclick="toggleAdmin()">관리자</button>
+    </div>
   </div>
+
+  <!-- 관리자 패널 -->
+  <div class="admin-panel" id="adminPanel">
+    <div class="admin-title">루틴 숙제 편집</div>
+    <div class="admin-day-tabs" id="adminDayTabs"></div>
+    <div class="admin-task-list" id="adminTaskList"></div>
+    <div class="admin-add-row">
+      <input type="text" id="adminName" placeholder="숙제 이름" />
+      <input type="text" id="adminMeta" placeholder="학원명" />
+      <select id="adminBadge">
+        <option value="b-school">학교</option>
+        <option value="b-math">수학</option>
+        <option value="b-essay">논술</option>
+        <option value="b-read">영어</option>
+        <option value="b-tutor">과외</option>
+      </select>
+      <button class="admin-add-btn" onclick="adminAddTask()">추가</button>
+    </div>
+  </div>
+
+  <div class="week-nav">
+    <button class="week-btn" onclick="changeWeek(-1)">&#8249;</button>
+    <span class="week-label" id="weekLabel"></span>
+    <button class="week-btn today-btn" onclick="goToday()">오늘</button>
+    <button class="week-btn" onclick="changeWeek(1)">&#8250;</button>
+  </div>
+
   <div class="day-tabs" id="dayTabs"></div>
+
   <div class="stats-row">
     <div class="stat-card"><div class="stat-num" id="sDone">0</div><div class="stat-label">완료</div></div>
     <div class="stat-card"><div class="stat-num" id="sLeft">0</div><div class="stat-label">남은 것</div></div>
@@ -76,11 +147,28 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-se
     </div>
   </div>
 </div>
-<script>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js';
+import { getDatabase, ref, set, get, onValue } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js';
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDv0y67GcZpEUrZc5A8qxdbHigoTd35kAA",
+  authDomain: "homework-fb10d.firebaseapp.com",
+  databaseURL: "https://homework-fb10d-default-rtdb.firebaseio.com",
+  projectId: "homework-fb10d",
+  storageBucket: "homework-fb10d.firebasestorage.app",
+  messagingSenderId: "1086635951672",
+  appId: "1:1086635951672:web:87261474359372356ac8cd"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
 const DAYS = ['월','화','수','목','금','토','일'];
-const TODAY = (new Date().getDay() + 6) % 7;
 const BADGE_LABEL = {'b-school':'학교','b-math':'수학','b-essay':'논술','b-read':'영어','b-tutor':'과외','b-extra':'추가'};
-const ROUTINE = {
+
+const DEFAULT_ROUTINE = {
   0: [
     {name:'보석상자',meta:'학교',b:'b-school'},
     {name:'자람 문제집 1장',meta:'수학학원',b:'b-math'},
@@ -115,31 +203,149 @@ const ROUTINE = {
     {name:'어휘력 문제집',meta:'논술학원',b:'b-essay'},
   ],
 };
-function weekKey() {
-  const d=new Date(),day=d.getDay(),diff=d.getDate()-day+(day===0?-6:1);
-  return new Date(new Date().setDate(diff)).toISOString().slice(0,10);
+
+// 날짜 유틸
+function getMondayOf(date) {
+  const d = new Date(date);
+  const day = d.getDay();
+  const diff = d.getDate() - day + (day===0?-6:1);
+  d.setDate(diff); d.setHours(0,0,0,0);
+  return d;
 }
-function stKey(d){return 'jino_s'+d+'_'+weekKey();}
-function exKey(d){return 'jino_e'+d+'_'+weekKey();}
-let sel=TODAY,st={},ex={};
-function load(){
-  try{st=JSON.parse(localStorage.getItem('jino_st')||'{}');}catch(e){st={};}
-  try{ex=JSON.parse(localStorage.getItem('jino_ex')||'{}');}catch(e){ex={};}
+function dateToKey(date) {
+  return date.toISOString().slice(0,10);
 }
-function save(){
-  try{localStorage.setItem('jino_st',JSON.stringify(st));localStorage.setItem('jino_ex',JSON.stringify(ex));}catch(e){}
+function getDayDate(weekMonday, dayIdx) {
+  const d = new Date(weekMonday);
+  d.setDate(d.getDate() + dayIdx);
+  return d;
 }
-function toggle(d,i,type){
-  const k=stKey(d);if(!st[k])st[k]={};
-  st[k][type+i]=!st[k][type+i];save();render();
+
+const today = new Date(); today.setHours(0,0,0,0);
+const todayDayIdx = (today.getDay()+6)%7;
+
+let currentWeekMonday = getMondayOf(today);
+let selDayIdx = todayDayIdx;
+let routine = JSON.parse(JSON.stringify(DEFAULT_ROUTINE));
+let checkData = {};
+let extraData = {};
+let adminDayIdx = 0;
+let adminOpen = false;
+
+function sync(msg) {
+  const el = document.getElementById('syncIndicator');
+  el.textContent = msg;
+  if (msg === '저장됨') setTimeout(()=>{ el.textContent=''; }, 2000);
 }
-function addExtra(){
-  const inp=document.getElementById('extraInp'),v=inp.value.trim();if(!v)return;
-  const k=exKey(sel);if(!ex[k])ex[k]=[];
-  ex[k].push(v);inp.value='';save();render();
+
+// Firebase: 루틴 로드
+async function loadRoutine() {
+  const snap = await get(ref(db, 'routine'));
+  if (snap.exists()) routine = snap.val();
+  else routine = JSON.parse(JSON.stringify(DEFAULT_ROUTINE));
+  renderAdmin();
 }
-function cardHTML(name,meta,b,i,d,done,type){
-  return `<div class="task-card ${done?'done':''}" onclick="toggle(${d},${i},'${type}')">
+
+async function saveRoutine() {
+  sync('저장 중...');
+  await set(ref(db, 'routine'), routine);
+  sync('저장됨');
+}
+
+// Firebase: 체크/추가숙제 — 날짜 기반 키
+function getDateKey(dayIdx) {
+  return dateToKey(getDayDate(currentWeekMonday, dayIdx));
+}
+
+function listenDay(dateKey) {
+  onValue(ref(db, 'checks/'+dateKey), snap => {
+    checkData[dateKey] = snap.exists() ? snap.val() : {};
+    renderTasks();
+  });
+  onValue(ref(db, 'extras/'+dateKey), snap => {
+    extraData[dateKey] = snap.exists() ? snap.val() : {};
+    renderTasks();
+  });
+}
+
+async function toggleTask(dateKey, id) {
+  if (!checkData[dateKey]) checkData[dateKey] = {};
+  checkData[dateKey][id] = !checkData[dateKey][id];
+  sync('저장 중...');
+  await set(ref(db, 'checks/'+dateKey), checkData[dateKey]);
+  sync('저장됨');
+}
+
+async function addExtraTask(dateKey, name) {
+  if (!extraData[dateKey]) extraData[dateKey] = {};
+  const idx = Object.keys(extraData[dateKey]).length;
+  extraData[dateKey]['e'+idx] = name;
+  sync('저장 중...');
+  await set(ref(db, 'extras/'+dateKey), extraData[dateKey]);
+  sync('저장됨');
+}
+
+// 주 이동
+window.changeWeek = function(dir) {
+  currentWeekMonday = new Date(currentWeekMonday);
+  currentWeekMonday.setDate(currentWeekMonday.getDate() + dir*7);
+  render();
+}
+window.goToday = function() {
+  currentWeekMonday = getMondayOf(today);
+  selDayIdx = todayDayIdx;
+  render();
+}
+window.selDay = function(i) { selDayIdx = i; render(); }
+
+// 추가 숙제
+window.addExtra = async function() {
+  const inp = document.getElementById('extraInp');
+  const v = inp.value.trim(); if (!v) return;
+  inp.value = '';
+  await addExtraTask(getDateKey(selDayIdx), v);
+}
+
+// 관리자
+window.toggleAdmin = function() {
+  adminOpen = !adminOpen;
+  document.getElementById('adminPanel').classList.toggle('open', adminOpen);
+  renderAdmin();
+}
+window.selAdminDay = function(i) { adminDayIdx = i; renderAdmin(); }
+window.adminDeleteTask = async function(idx) {
+  routine[adminDayIdx].splice(idx, 1);
+  await saveRoutine(); renderAdmin(); renderTasks();
+}
+window.adminAddTask = async function() {
+  const name = document.getElementById('adminName').value.trim();
+  const meta = document.getElementById('adminMeta').value.trim();
+  const b = document.getElementById('adminBadge').value;
+  if (!name) return;
+  if (!routine[adminDayIdx]) routine[adminDayIdx] = [];
+  routine[adminDayIdx].push({name, meta, b});
+  document.getElementById('adminName').value = '';
+  document.getElementById('adminMeta').value = '';
+  await saveRoutine(); renderAdmin(); renderTasks();
+}
+
+function renderAdmin() {
+  if (!adminOpen) return;
+  document.getElementById('adminDayTabs').innerHTML = DAYS.map((d,i)=>
+    `<button class="admin-day-tab ${i===adminDayIdx?'active':''}" onclick="selAdminDay(${i})">${d}</button>`
+  ).join('');
+  const tasks = routine[adminDayIdx]||[];
+  document.getElementById('adminTaskList').innerHTML = tasks.length
+    ? tasks.map((t,i)=>`<div class="admin-task-item">
+        <span class="admin-task-name">${t.name}</span>
+        <span class="admin-task-meta">${t.meta}</span>
+        <button class="admin-del-btn" onclick="adminDeleteTask(${i})">삭제</button>
+      </div>`).join('')
+    : `<div style="font-size:13px;color:#bbb;padding:8px 0">숙제 없음</div>`;
+}
+
+function cardHTML(name, meta, b, id, dateKey, done) {
+  return `<div class="task-card ${done?'done':''}" onclick="window.toggleCheck('${dateKey}','${id}')">
     <div class="task-row">
       <div class="check-box">
         <svg class="check-svg" width="12" height="9" viewBox="0 0 12 9" fill="none">
@@ -154,33 +360,74 @@ function cardHTML(name,meta,b,i,d,done,type){
     </div>
   </div>`;
 }
-function render(){
-  document.getElementById('dateLabel').textContent=new Date().toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'short'});
-  document.getElementById('dayTabs').innerHTML=DAYS.map((d,i)=>{
-    let c='day-tab';if(i===sel)c+=' active';else if(i===TODAY)c+=' today';
-    return `<button class="${c}" onclick="selDay(${i})">${d}</button>`;
-  }).join('');
-  const tasks=ROUTINE[sel]||[],dk=st[stKey(sel)]||{},extras=ex[exKey(sel)]||[];
-  let done=0;const total=tasks.length+extras.length;let html='';
-  if(tasks.length){
+
+window.toggleCheck = async function(dateKey, id) {
+  await toggleTask(dateKey, id);
+}
+
+function renderTasks() {
+  const dateKey = getDateKey(selDayIdx);
+  const tasks = routine[selDayIdx]||[];
+  const checks = checkData[dateKey]||{};
+  const extras = extraData[dateKey]||{};
+  let done=0; const total = tasks.length + Object.keys(extras).length;
+  let html='';
+
+  if (tasks.length) {
     html+=`<div class="section-label">루틴 숙제</div>`;
-    tasks.forEach((t,i)=>{const d=!!dk['t'+i];if(d)done++;html+=cardHTML(t.name,t.meta,t.b,i,sel,d,'t');});
+    tasks.forEach((t,i)=>{
+      const id='t'+i; const d=!!checks[id]; if(d)done++;
+      html+=cardHTML(t.name,t.meta,t.b,id,dateKey,d);
+    });
   }
-  if(extras.length){
+  const extraKeys = Object.keys(extras);
+  if (extraKeys.length) {
     html+=`<div class="section-label section-gap">추가 숙제</div>`;
-    extras.forEach((name,i)=>{const d=!!dk['e'+i];if(d)done++;html+=cardHTML(name,'','b-extra',i,sel,d,'e');});
+    extraKeys.forEach(k=>{
+      const d=!!checks[k+'_done']; if(d)done++;
+      html+=cardHTML(extras[k],'','b-extra',k+'_done',dateKey,d);
+    });
   }
-  if(!total)html=`<div class="empty-state">오늘은 숙제가 없어요</div>`;
-  else if(done===total)html+=`<div class="all-done"><div style="font-size:28px">🎉</div><div class="all-done-title">모든 숙제 완료!</div><div class="all-done-sub">진오 최고</div></div>`;
-  document.getElementById('taskList').innerHTML=html;
+  if (!total) html=`<div class="empty-state">오늘은 숙제가 없어요</div>`;
+  else if (done===total) html+=`<div class="all-done"><div style="font-size:28px">🎉</div><div class="all-done-title">모든 숙제 완료!</div><div class="all-done-sub">진오 최고</div></div>`;
+
+  document.getElementById('taskList').innerHTML = html;
   const pct=total?Math.round(done/total*100):0;
   document.getElementById('pFill').style.width=pct+'%';
   document.getElementById('sDone').textContent=done;
   document.getElementById('sLeft').textContent=total-done;
   document.getElementById('sPct').textContent=pct+'%';
 }
-function selDay(i){sel=i;render();}
-load();render();
+
+function render() {
+  // 주 레이블
+  const mon = currentWeekMonday;
+  const sun = getDayDate(mon, 6);
+  document.getElementById('weekLabel').textContent =
+    `${mon.getMonth()+1}월 ${mon.getDate()}일 — ${sun.getMonth()+1}월 ${sun.getDate()}일`;
+
+  // 요일 탭
+  document.getElementById('dayTabs').innerHTML = DAYS.map((d,i)=>{
+    const date = getDayDate(mon, i);
+    const isToday = dateToKey(date)===dateToKey(today);
+    const isSel = i===selDayIdx;
+    let c='day-tab';
+    if(isSel) c+=' active';
+    else if(isToday) c+=' today-day';
+    return `<button class="${c}" onclick="selDay(${i})">
+      <span class="tab-day">${d}</span>
+      <span class="tab-date">${date.getMonth()+1}/${date.getDate()}</span>
+    </button>`;
+  }).join('');
+
+  // 현재 선택된 날짜 Firebase 리슨
+  const dateKey = getDateKey(selDayIdx);
+  listenDay(dateKey);
+}
+
+// 초기화
+await loadRoutine();
+render();
 </script>
 </body>
 </html>
